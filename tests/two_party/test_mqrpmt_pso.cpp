@@ -5,7 +5,7 @@
  *****************************************************************************/
 
 #include <gtest/gtest.h>
-#include <taihang/mpc/pso/mqrpmt_pso.hpp>
+#include <taihang/pso/two_party/mqrpmt_pso.hpp>
 #include <openssl/obj_mac.h>
 
 #include <array>
@@ -19,8 +19,8 @@
 #include <vector>
 
 using namespace taihang;
-using namespace taihang::mpc;
-namespace pso = taihang::mpc::mqrpmt_pso;
+using namespace taihang::pso::two_party;
+namespace pso_protocol = taihang::pso::two_party::mqrpmt_pso;
 
 namespace {
 
@@ -86,7 +86,7 @@ Dataset make_dataset(size_t sender_len,
     return dataset;
 }
 
-std::vector<ZnElement> make_values(const pso::PublicParameters& pp,
+std::vector<ZnElement> make_values(const pso_protocol::PublicParameters& pp,
                                    size_t sender_len) {
     EXPECT_NE(pp.ring_ctx, nullptr);
     if (pp.ring_ctx == nullptr) {
@@ -103,28 +103,28 @@ std::vector<ZnElement> make_values(const pso::PublicParameters& pp,
 }
 
 struct ProtocolResult {
-    pso::SenderOutput sender;
-    pso::ReceiverOutput receiver;
+    pso_protocol::SenderOutput sender;
+    pso_protocol::ReceiverOutput receiver;
 };
 
-ProtocolResult run_protocol(const pso::PublicParameters& pp,
+ProtocolResult run_protocol(const pso_protocol::PublicParameters& pp,
                             const Dataset& dataset,
-                            pso::PsoMode mode,
+                            pso_protocol::PsoMode mode,
                             uint16_t port) {
     const std::string address = "127.0.0.1";
     std::vector<ZnElement> values;
-    if (mode == pso::PsoMode::kCardSum) {
+    if (mode == pso_protocol::PsoMode::kCardSum) {
         values = make_values(pp, dataset.vec_x.size());
     }
 
     auto sender_future = std::async(std::launch::async, [&] {
         net::NetIO io("server", address, port);
-        return pso::pso_sender(io, pp, dataset.vec_x, mode, values);
+        return pso_protocol::pso_sender(io, pp, dataset.vec_x, mode, values);
     });
 
     auto receiver_future = std::async(std::launch::async, [&] {
         net::NetIO io("client", address, port);
-        return pso::pso_receiver(io, pp, dataset.vec_y, mode);
+        return pso_protocol::pso_receiver(io, pp, dataset.vec_y, mode);
     });
 
     ProtocolResult result;
@@ -134,7 +134,7 @@ ProtocolResult run_protocol(const pso::PublicParameters& pp,
 }
 
 struct PsoConfig {
-    pso::PsoMode operation;
+    pso_protocol::PsoMode operation;
     int mqrpmt_curve_id;
     cwprf_mqrpmt::MembershipMode membership_mode;
     uint16_t port;
@@ -143,7 +143,7 @@ struct PsoConfig {
 
 const std::vector<PsoConfig> kConfigs = [] {
     struct Operation {
-        pso::PsoMode mode;
+        pso_protocol::PsoMode mode;
         const char* name;
     };
     struct Curve {
@@ -156,10 +156,10 @@ const std::vector<PsoConfig> kConfigs = [] {
     };
 
     constexpr std::array<Operation, 4> operations = {{
-        {pso::PsoMode::kIntersection, "Intersection"},
-        {pso::PsoMode::kUnion, "Union"},
-        {pso::PsoMode::kCard, "Card"},
-        {pso::PsoMode::kCardSum, "CardSum"},
+        {pso_protocol::PsoMode::kIntersection, "Intersection"},
+        {pso_protocol::PsoMode::kUnion, "Union"},
+        {pso_protocol::PsoMode::kCard, "Card"},
+        {pso_protocol::PsoMode::kCardSum, "CardSum"},
     }};
     constexpr std::array<Curve, 2> curves = {{
         {kSecp256r1, "Secp256r1"},
@@ -189,13 +189,13 @@ const std::vector<PsoConfig> kConfigs = [] {
     return configs;
 }();
 
-pso::PublicParameters make_public_parameters(const PsoConfig& config) {
+pso_protocol::PublicParameters make_public_parameters(const PsoConfig& config) {
     const std::optional<size_t> ssp =
         config.membership_mode == cwprf_mqrpmt::MembershipMode::BloomFilter
             ? std::optional<size_t>(kStatisticalSecurityParameter)
             : std::nullopt;
 
-    return pso::setup(kSecp256r1,
+    return pso_protocol::setup(kSecp256r1,
                       config.mqrpmt_curve_id,
                       kLogSenderLen,
                       kLogReceiverLen,
@@ -218,7 +218,7 @@ void validate_set_result(const PsoConfig& config,
     const bool is_plain =
         config.membership_mode == cwprf_mqrpmt::MembershipMode::PlainSet;
 
-    if (config.operation == pso::PsoMode::kIntersection) {
+    if (config.operation == pso_protocol::PsoMode::kIntersection) {
         expect_all_present(dataset.intersection_values, actual);
         for (const Block& value : actual) {
             EXPECT_EQ(dataset.sender_values.count(value), 1U);
@@ -234,7 +234,7 @@ void validate_set_result(const PsoConfig& config,
         return;
     }
 
-    ASSERT_EQ(config.operation, pso::PsoMode::kUnion);
+    ASSERT_EQ(config.operation, pso_protocol::PsoMode::kUnion);
     expect_all_present(dataset.receiver_values, actual);
     for (const Block& value : actual) {
         EXPECT_EQ(dataset.union_values.count(value), 1U);
@@ -258,7 +258,7 @@ TEST_P(MqRPMTPSOTest, EndToEnd) {
     const size_t receiver_len = size_t{1} << kLogReceiverLen;
     const Dataset dataset =
         make_dataset(sender_len, receiver_len, receiver_len / 2);
-    const pso::PublicParameters pp = make_public_parameters(config);
+    const pso_protocol::PublicParameters pp = make_public_parameters(config);
 
     const ProtocolResult result =
         run_protocol(pp, dataset, config.operation, config.port);
@@ -266,12 +266,12 @@ TEST_P(MqRPMTPSOTest, EndToEnd) {
         config.membership_mode == cwprf_mqrpmt::MembershipMode::PlainSet;
 
     switch (config.operation) {
-        case pso::PsoMode::kIntersection:
-        case pso::PsoMode::kUnion:
+        case pso_protocol::PsoMode::kIntersection:
+        case pso_protocol::PsoMode::kUnion:
             validate_set_result(config, dataset, result.receiver.set_result);
             break;
 
-        case pso::PsoMode::kCard:
+        case pso_protocol::PsoMode::kCard:
             if (is_plain) {
                 EXPECT_EQ(result.receiver.cardinality,
                           dataset.intersection_size);
@@ -282,7 +282,7 @@ TEST_P(MqRPMTPSOTest, EndToEnd) {
             }
             break;
 
-        case pso::PsoMode::kCardSum: {
+        case pso_protocol::PsoMode::kCardSum: {
             EXPECT_EQ(result.sender.cardinality,
                       result.receiver.cardinality);
             const uint64_t recovered_sum =
@@ -313,13 +313,13 @@ INSTANTIATE_TEST_SUITE_P(
 
 TEST(MqRPMTPSOSetupTest, RoleCrossingAndCardSumRing) {
     const PsoConfig config = {
-        pso::PsoMode::kCardSum,
+        pso_protocol::PsoMode::kCardSum,
         kSecp256r1,
         cwprf_mqrpmt::MembershipMode::PlainSet,
         0,
         "Setup",
     };
-    const pso::PublicParameters pp = make_public_parameters(config);
+    const pso_protocol::PublicParameters pp = make_public_parameters(config);
 
     EXPECT_EQ(pp.mqrpmt_pp.log_server_len, kLogReceiverLen);
     EXPECT_EQ(pp.mqrpmt_pp.log_client_len, kLogSenderLen);
@@ -330,18 +330,18 @@ TEST(MqRPMTPSOSetupTest, RoleCrossingAndCardSumRing) {
 
 TEST(MqRPMTPSOSetupTest, PublicParametersSerialization) {
     const PsoConfig config = {
-        pso::PsoMode::kCardSum,
+        pso_protocol::PsoMode::kCardSum,
         kSecp256r1,
         cwprf_mqrpmt::MembershipMode::PlainSet,
         0,
         "Serialization",
     };
-    const pso::PublicParameters pp = make_public_parameters(config);
+    const pso_protocol::PublicParameters pp = make_public_parameters(config);
 
     std::ostringstream output;
     output << pp;
 
-    pso::PublicParameters restored;
+    pso_protocol::PublicParameters restored;
     std::istringstream input(output.str());
     input >> restored;
 
@@ -366,7 +366,7 @@ TEST(MqRPMTPSOSetupTest, PublicParametersSerialization) {
 
 TEST(MqRPMTPSOSetupTest, BloomFilterRequiresSecurityParameter) {
     EXPECT_DEATH(
-        pso::setup(kSecp256r1,
+        pso_protocol::setup(kSecp256r1,
                    kSecp256r1,
                    kLogSenderLen,
                    kLogReceiverLen,
@@ -378,7 +378,7 @@ TEST(MqRPMTPSOSetupTest, BloomFilterRequiresSecurityParameter) {
 
 TEST(MqRPMTPSOSetupTest, CardSumRejectsInsufficientSumBound) {
     EXPECT_DEATH(
-        pso::setup(kSecp256r1,
+        pso_protocol::setup(kSecp256r1,
                    kSecp256r1,
                    kLogSenderLen,
                    kLogReceiverLen,

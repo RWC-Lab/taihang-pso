@@ -4,7 +4,7 @@
  * @author    This file is part of Taihang.
  *****************************************************************************/
 
-#include <taihang/mpc/pso/mqrpmt_pso.hpp>
+#include <taihang/pso/two_party/mqrpmt_pso.hpp>
 #include <taihang/common/bench_setting.hpp>
 #include <taihang/common/config.hpp>
 #include <taihang/crypto/prg.hpp>
@@ -24,8 +24,8 @@
 #include <vector>
 
 using namespace taihang;
-using namespace taihang::mpc;
-namespace pso = taihang::mpc::mqrpmt_pso;
+using namespace taihang::pso::two_party;
+namespace pso_protocol = taihang::pso::two_party::mqrpmt_pso;
 
 namespace {
 
@@ -81,7 +81,7 @@ Dataset make_dataset(size_t sender_len, size_t receiver_len) {
 }
 
 struct BenchConfig {
-    pso::PsoMode operation;
+    pso_protocol::PsoMode operation;
     int mqrpmt_curve_id;
     cwprf_mqrpmt::MembershipMode membership_mode;
     uint16_t port;
@@ -90,7 +90,7 @@ struct BenchConfig {
 
 const std::vector<BenchConfig> kConfigs = [] {
     struct Operation {
-        pso::PsoMode mode;
+        pso_protocol::PsoMode mode;
         const char* name;
     };
     struct Curve {
@@ -103,10 +103,10 @@ const std::vector<BenchConfig> kConfigs = [] {
     };
 
     constexpr std::array<Operation, 4> operations = {{
-        {pso::PsoMode::kIntersection, "PSI"},
-        {pso::PsoMode::kUnion, "PSU"},
-        {pso::PsoMode::kCard, "PSI-Card"},
-        {pso::PsoMode::kCardSum, "PSI-Card-Sum"},
+        {pso_protocol::PsoMode::kIntersection, "PSI"},
+        {pso_protocol::PsoMode::kUnion, "PSU"},
+        {pso_protocol::PsoMode::kCard, "PSI-Card"},
+        {pso_protocol::PsoMode::kCardSum, "PSI-Card-Sum"},
     }};
     constexpr std::array<Curve, 2> curves = {{
         {kSecp256r1, "Secp256r1"},
@@ -136,14 +136,14 @@ const std::vector<BenchConfig> kConfigs = [] {
     return configs;
 }();
 
-pso::PublicParameters make_public_parameters(const BenchConfig& config) {
-    const bool needs_ring = config.operation == pso::PsoMode::kCardSum;
+pso_protocol::PublicParameters make_public_parameters(const BenchConfig& config) {
+    const bool needs_ring = config.operation == pso_protocol::PsoMode::kCardSum;
     const std::optional<size_t> ssp =
         config.membership_mode == cwprf_mqrpmt::MembershipMode::BloomFilter
             ? std::optional<size_t>(kStatisticalSecurityParameter)
             : std::nullopt;
 
-    return pso::setup(kSecp256r1,
+    return pso_protocol::setup(kSecp256r1,
                       config.mqrpmt_curve_id,
                       kLogSenderLen,
                       kLogReceiverLen,
@@ -153,7 +153,7 @@ pso::PublicParameters make_public_parameters(const BenchConfig& config) {
                       ssp);
 }
 
-std::vector<ZnElement> make_values(const pso::PublicParameters& pp,
+std::vector<ZnElement> make_values(const pso_protocol::PublicParameters& pp,
                                    size_t sender_len) {
     std::vector<ZnElement> values;
     values.reserve(sender_len);
@@ -183,19 +183,19 @@ bool validate_result(const BenchConfig& config,
     const size_t sender_len = dataset.vec_x.size();
 
     switch (config.operation) {
-        case pso::PsoMode::kIntersection:
+        case pso_protocol::PsoMode::kIntersection:
             return is_plain
                        ? result.result_size == dataset.intersection_size
                        : result.result_size >= dataset.intersection_size &&
                              result.result_size <= sender_len;
 
-        case pso::PsoMode::kUnion:
+        case pso_protocol::PsoMode::kUnion:
             return is_plain
                        ? result.result_size == dataset.union_size
                        : result.result_size >= dataset.vec_y.size() &&
                              result.result_size <= dataset.union_size;
 
-        case pso::PsoMode::kCard:
+        case pso_protocol::PsoMode::kCard:
             return is_plain
                        ? result.receiver_cardinality ==
                              dataset.intersection_size
@@ -203,7 +203,7 @@ bool validate_result(const BenchConfig& config,
                                  dataset.intersection_size &&
                              result.receiver_cardinality <= sender_len;
 
-        case pso::PsoMode::kCardSum: {
+        case pso_protocol::PsoMode::kCardSum: {
             const bool cardinality_matches_sender =
                 result.sender_cardinality == result.receiver_cardinality;
             if (is_plain) {
@@ -222,13 +222,13 @@ bool validate_result(const BenchConfig& config,
 }
 
 BenchResult run_once(const BenchConfig& config,
-                     const pso::PublicParameters& pp,
+                     const pso_protocol::PublicParameters& pp,
                      const Dataset& dataset) {
     const std::string address = "127.0.0.1";
     std::vector<ZnElement> values;
 
     BenchResult result;
-    if (config.operation == pso::PsoMode::kCardSum) {
+    if (config.operation == pso_protocol::PsoMode::kCardSum) {
         const auto preparation_begin = Clock::now();
         values = make_values(pp, dataset.vec_x.size());
         result.value_preparation_ms =
@@ -240,7 +240,7 @@ BenchResult run_once(const BenchConfig& config,
     auto sender_future = std::async(std::launch::async, [&] {
         net::NetIO io("server", address, config.port);
         const auto begin = Clock::now();
-        pso::SenderOutput output = pso::pso_sender(
+        pso_protocol::SenderOutput output = pso_protocol::pso_sender(
             io, pp, dataset.vec_x, config.operation, values);
         return std::make_pair(
             std::move(output), Milliseconds(Clock::now() - begin).count());
@@ -249,8 +249,8 @@ BenchResult run_once(const BenchConfig& config,
     auto receiver_future = std::async(std::launch::async, [&] {
         net::NetIO io("client", address, config.port);
         const auto begin = Clock::now();
-        pso::ReceiverOutput output =
-            pso::pso_receiver(io, pp, dataset.vec_y, config.operation);
+        pso_protocol::ReceiverOutput output =
+            pso_protocol::pso_receiver(io, pp, dataset.vec_y, config.operation);
         return std::make_pair(
             std::move(output), Milliseconds(Clock::now() - begin).count());
     });
@@ -264,7 +264,7 @@ BenchResult run_once(const BenchConfig& config,
     result.sender_cardinality = sender_result.first.cardinality;
     result.receiver_cardinality = receiver_result.first.cardinality;
 
-    if (config.operation == pso::PsoMode::kCardSum) {
+    if (config.operation == pso_protocol::PsoMode::kCardSum) {
         result.recovered_sum =
             sender_result.first.card_sum.value.to_uint64();
     }
@@ -310,26 +310,26 @@ void print_result(const BenchConfig& config,
               << kelem_per_second(dataset.vec_x.size(), result.receiver_ms)
               << " Kelem/s)\n";
 
-    if (config.operation == pso::PsoMode::kCardSum) {
+    if (config.operation == pso_protocol::PsoMode::kCardSum) {
         std::cout << "Value preparation: "
                   << result.value_preparation_ms / 1000.0 << " s\n";
     }
 
     switch (config.operation) {
-        case pso::PsoMode::kIntersection:
+        case pso_protocol::PsoMode::kIntersection:
             std::cout << "Intersection size : " << result.result_size
                       << " (expected " << dataset.intersection_size << ")\n";
             break;
-        case pso::PsoMode::kUnion:
+        case pso_protocol::PsoMode::kUnion:
             std::cout << "Union size        : " << result.result_size
                       << " (expected " << dataset.union_size << ")\n";
             break;
-        case pso::PsoMode::kCard:
+        case pso_protocol::PsoMode::kCard:
             std::cout << "Cardinality       : "
                       << result.receiver_cardinality << " (expected "
                       << dataset.intersection_size << ")\n";
             break;
-        case pso::PsoMode::kCardSum:
+        case pso_protocol::PsoMode::kCardSum:
             std::cout << "Cardinality       : "
                       << result.receiver_cardinality << " (expected "
                       << dataset.intersection_size << ")\n"
@@ -397,7 +397,7 @@ int main() {
 
     for (const BenchConfig& config : kConfigs) {
         print_header(config, sender_len, receiver_len);
-        const pso::PublicParameters pp = make_public_parameters(config);
+        const pso_protocol::PublicParameters pp = make_public_parameters(config);
         const BenchResult result = run_once(config, pp, dataset);
         print_result(config, dataset, result);
         summary.emplace_back(config, result);

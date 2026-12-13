@@ -6,7 +6,7 @@
 
 #include <gtest/gtest.h>
 #include <taihang/common/config.hpp>
-#include <taihang/mpc/pso/mqrpmt_private_id.hpp>
+#include <taihang/pso/two_party/mqrpmt_private_id.hpp>
 
 #include <openssl/obj_mac.h>
 
@@ -21,8 +21,8 @@
 #include <vector>
 
 using namespace taihang;
-using namespace taihang::mpc;
-namespace private_id = taihang::mpc::mqrpmt_private_id;
+using namespace taihang::pso::two_party;
+namespace private_id = taihang::pso::two_party::mqrpmt_private_id;
 
 struct BlockLess {
     bool operator()(const Block& lhs, const Block& rhs) const {

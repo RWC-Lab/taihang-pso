@@ -16,7 +16,7 @@
 #include <string_view>
 #include <vector>
 
-namespace taihang::experimental::cwprf_mqrpmt {
+namespace taihang::pso::two_party::experimental::cwprf_mqrpmt {
 
 enum class Kernel {
     Baseline,
@@ -49,6 +49,6 @@ Timings run(const std::vector<Block>& server_input,
             const std::vector<std::uint8_t>& client_scalar,
             const Options& options);
 
-} // namespace taihang::experimental::cwprf_mqrpmt
+} // namespace taihang::pso::two_party::experimental::cwprf_mqrpmt
 
 #endif

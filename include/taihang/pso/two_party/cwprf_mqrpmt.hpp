@@ -4,8 +4,8 @@
  * @author    This file is part of Taihang, developed by Yu Chen.
  *****************************************************************************/
 
-#ifndef TAIHANG_PROTOCOLS_MPC_PSO_CWPRF_MQRPMT_HPP
-#define TAIHANG_PROTOCOLS_MPC_PSO_CWPRF_MQRPMT_HPP
+#ifndef TAIHANG_PSO_TWO_PARTY_CWPRF_MQRPMT_HPP
+#define TAIHANG_PSO_TWO_PARTY_CWPRF_MQRPMT_HPP
 
 #include <taihang/common/config.hpp>
 #include <taihang/common/check.hpp>
@@ -19,7 +19,7 @@
 #include <iostream>
 #include <optional>
 
-namespace taihang::mpc::cwprf_mqrpmt {
+namespace taihang::pso::two_party::cwprf_mqrpmt {
 
 /**
  * @enum MembershipMode
@@ -92,6 +92,6 @@ std::vector<uint8_t> server(net::NetIO& io, const PublicParameters& pp, const st
  */
 void client(net::NetIO& io, const PublicParameters& pp, const std::vector<Block>& vec_x);
 
-} // namespace taihang::mpc::cwprf_mqrpmt
+} // namespace taihang::pso::two_party::cwprf_mqrpmt
 
-#endif // TAIHANG_PROTOCOLS_MPC_PSO_CWPRF_MQRPMT_HPP
+#endif // TAIHANG_PSO_TWO_PARTY_CWPRF_MQRPMT_HPP

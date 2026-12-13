@@ -11,7 +11,7 @@
  *****************************************************************************/
 
 #include <gtest/gtest.h>
-#include <taihang/mpc/pso/cwprf_mqrpmt.hpp>
+#include <taihang/pso/two_party/cwprf_mqrpmt.hpp>
 #include <taihang/common/logger.hpp>
 #include <taihang/crypto/prg.hpp>
 #include <openssl/obj_mac.h>   // NID_X25519
@@ -21,7 +21,7 @@
 #include <cmath>
 
 using namespace taihang;
-using namespace taihang::mpc::cwprf_mqrpmt;
+using namespace taihang::pso::two_party::cwprf_mqrpmt;
 
 // ── Test fixture ──────────────────────────────────────────────────────────────
 

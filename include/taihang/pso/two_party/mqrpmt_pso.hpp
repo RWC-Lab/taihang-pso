@@ -6,10 +6,10 @@
  * @author    This file is part of Taihang.
  *****************************************************************************/
 
-#ifndef TAIHANG_MPC_PSO_MQRPMT_PSO_HPP
-#define TAIHANG_MPC_PSO_MQRPMT_PSO_HPP
+#ifndef TAIHANG_PSO_TWO_PARTY_MQRPMT_PSO_HPP
+#define TAIHANG_PSO_TWO_PARTY_MQRPMT_PSO_HPP
 
-#include <taihang/mpc/pso/cwprf_mqrpmt.hpp>
+#include <taihang/pso/two_party/cwprf_mqrpmt.hpp>
 #include <taihang/mpc/ot/alsz_ote.hpp>
 #include <taihang/crypto/bigint.hpp>
 #include <vector>
@@ -17,7 +17,7 @@
 #include <utility>
 #include <iostream>
 
-namespace taihang::mpc::mqrpmt_pso {
+namespace taihang::pso::two_party::mqrpmt_pso {
 
 /**
  * @enum  PsoMode
@@ -35,7 +35,7 @@ enum class PsoMode {
  * @brief Shared cryptographic parameters across all execution modes.
  */
 struct PublicParameters {
-    alsz_ote::PublicParameters ote_pp;
+    taihang::mpc::alsz_ote::PublicParameters ote_pp;
     cwprf_mqrpmt::PublicParameters mqrpmt_pp;
 
     size_t log_sender_len = 0;
@@ -101,6 +101,6 @@ ReceiverOutput pso_receiver(net::NetIO& io,
                             const std::vector<Block>& vec_y, 
                             PsoMode mode);
 
-} // namespace taihang::mpc::mqrpmt_pso
+} // namespace taihang::pso::two_party::mqrpmt_pso
 
-#endif // TAIHANG_MPC_PSO_MQRPMT_PSO_HPP
+#endif // TAIHANG_PSO_TWO_PARTY_MQRPMT_PSO_HPP

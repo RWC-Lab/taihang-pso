@@ -27,7 +27,7 @@
  * @author    This file is part of Taihang, developed by Yu Chen.
  *****************************************************************************/
 
-#include <taihang/mpc/pso/cwprf_psi.hpp>
+#include <taihang/pso/two_party/cwprf_psi.hpp>
 #include <taihang/common/config.hpp>
 #include <taihang/common/logger.hpp>
 #include <taihang/common/bench_setting.hpp>
@@ -45,7 +45,7 @@
 #include <vector>
 
 using namespace taihang;
-using namespace taihang::mpc::cwprf_psi;
+using namespace taihang::pso::two_party::cwprf_psi;
 
 using Clock = std::chrono::high_resolution_clock;
 using Ms    = std::chrono::duration<double, std::milli>;

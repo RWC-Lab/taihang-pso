@@ -18,7 +18,7 @@
  * Author: Yu Chen
  ****************************************************************************/
 
-#include <taihang/mpc/pso/cwprf_mqrpmt.hpp>
+#include <taihang/pso/two_party/cwprf_mqrpmt.hpp>
 #include <taihang/common/config.hpp>
 #include <taihang/common/logger.hpp>
 #include <taihang/common/bench_setting.hpp>
@@ -36,7 +36,7 @@
 #include <vector>
 
 using namespace taihang;
-using namespace taihang::mpc::cwprf_mqrpmt;
+using namespace taihang::pso::two_party::cwprf_mqrpmt;
 
 using Clock = std::chrono::high_resolution_clock;
 using Ms    = std::chrono::duration<double, std::milli>;

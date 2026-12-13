@@ -36,7 +36,7 @@
  *
  *   Important asymmetry versus cwprf_mqrpmt
  *   ----------------------------------------
- *   Unlike taihang::mpc::cwprf_mqrpmt — which outputs an indication bit
+ *   Unlike taihang::pso::two_party::cwprf_mqrpmt — which outputs an indication bit
  *   vector aligned with the *Receiver's* query set — this PSI protocol
  *   outputs the actual recovered intersection elements (as Blocks), and it
  *   is the **Receiver** that learns the result, mirroring Kunlun's original
@@ -117,8 +117,8 @@
  * @author    This file is part of Taihang, developed by Yu Chen.
  *****************************************************************************/
 
-#ifndef TAIHANG_PROTOCOLS_MPC_PSO_CWPRF_PSI_HPP
-#define TAIHANG_PROTOCOLS_MPC_PSO_CWPRF_PSI_HPP
+#ifndef TAIHANG_PSO_TWO_PARTY_CWPRF_PSI_HPP
+#define TAIHANG_PSO_TWO_PARTY_CWPRF_PSI_HPP
 
 #include <taihang/common/config.hpp>
 #include <taihang/common/check.hpp>
@@ -131,7 +131,7 @@
 #include <iostream>
 #include <optional>
 
-namespace taihang::mpc::cwprf_psi {
+namespace taihang::pso::two_party::cwprf_psi {
 
 /**
  * @enum MembershipMode
@@ -141,7 +141,7 @@ namespace taihang::mpc::cwprf_psi {
  *        vec_x — so the Receiver can both test membership AND attribute a
  *        match back to a specific x_i.
  *
- *        Note: unlike taihang::mpc::cwprf_mqrpmt, PSI does NOT offer a
+ *        Note: unlike taihang::pso::two_party::cwprf_mqrpmt, PSI does NOT offer a
  *        Bloom Filter mode. See the "Why Bloom Filters cannot be used
  *        here" section in this file's header comment for the structural
  *        reason: a Bloom Filter discards index information, which PSI's
@@ -172,7 +172,7 @@ enum class MembershipMode {
  *        context, and its scalars are raw 32-byte CSPRNG outputs rather
  *        than Zn field elements. Code paths must check pp.curve_id before
  *        dereferencing group_ctx / ring_ctx, mirroring the convention
- *        already established in taihang::mpc::cwprf_mqrpmt.
+ *        already established in taihang::pso::two_party::cwprf_mqrpmt.
  */
 struct PublicParameters {
     int curve_id;
@@ -264,6 +264,6 @@ void sender(net::NetIO& io, const PublicParameters& pp, const std::vector<Block>
  */
 std::vector<Block> receiver(net::NetIO& io, const PublicParameters& pp, const std::vector<Block>& vec_x);
 
-} // namespace taihang::mpc::cwprf_psi
+} // namespace taihang::pso::two_party::cwprf_psi
 
-#endif // TAIHANG_PROTOCOLS_MPC_PSO_CWPRF_PSI_HPP
+#endif // TAIHANG_PSO_TWO_PARTY_CWPRF_PSI_HPP

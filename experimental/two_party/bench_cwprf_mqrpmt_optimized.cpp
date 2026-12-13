@@ -2,9 +2,7 @@
  * @file      bench_cwprf_mqrpmt_optimized.cpp
  * @brief     Standalone benchmark for experimental cwPRF optimization kernels.
  *
- * Build manually; this file is intentionally not included by CMake:
- *   c++ ... experimental/cwprf_mqrpmt_optimized.cpp \
- *       experimental/bench_cwprf_mqrpmt_optimized.cpp ...
+ * Build with TAIHANG_PSO_BUILD_EXPERIMENTS=ON; see the adjacent README.
  ****************************************************************************/
 
 #include "cwprf_mqrpmt_optimized.hpp"
@@ -17,7 +15,7 @@
 #include <string>
 
 using namespace taihang;
-using namespace taihang::experimental::cwprf_mqrpmt;
+using namespace taihang::pso::two_party::experimental::cwprf_mqrpmt;
 
 int main(int argc, char** argv) {
     const std::size_t log_size = argc > 1 ? std::stoul(argv[1]) : 16;

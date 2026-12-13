@@ -4,7 +4,7 @@
  * @author    Yang Cao
  *****************************************************************************/
 
-#include <taihang/mpc/pso/mqrpmt_private_id.hpp>
+#include <taihang/pso/two_party/mqrpmt_private_id.hpp>
 #include <taihang/common/bench_setting.hpp>
 #include <taihang/common/config.hpp>
 #include <taihang/crypto/x25519_simd.hpp>
@@ -22,8 +22,8 @@
 #include <vector>
 
 using namespace taihang;
-using namespace taihang::mpc;
-namespace private_id = taihang::mpc::mqrpmt_private_id;
+using namespace taihang::pso::two_party;
+namespace private_id = taihang::pso::two_party::mqrpmt_private_id;
 
 using Clock = std::chrono::high_resolution_clock;
 using Milliseconds = std::chrono::duration<double, std::milli>;

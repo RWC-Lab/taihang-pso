@@ -5,11 +5,11 @@
  * @author    Yang Cao
  *****************************************************************************/
 
-#ifndef TAIHANG_PROTOCOLS_MPC_PSO_MQRPMT_PRIVATE_ID_HPP
-#define TAIHANG_PROTOCOLS_MPC_PSO_MQRPMT_PRIVATE_ID_HPP
+#ifndef TAIHANG_PSO_TWO_PARTY_MQRPMT_PRIVATE_ID_HPP
+#define TAIHANG_PSO_TWO_PARTY_MQRPMT_PRIVATE_ID_HPP
 
 #include <taihang/mpc/oprf/vole_oprf.hpp>
-#include <taihang/mpc/pso/mqrpmt_pso.hpp>
+#include <taihang/pso/two_party/mqrpmt_pso.hpp>
 
 #include <cstddef>
 #include <iostream>
@@ -17,14 +17,14 @@
 #include <string>
 #include <vector>
 
-namespace taihang::mpc::mqrpmt_private_id {
+namespace taihang::pso::two_party::mqrpmt_private_id {
 
 /**
  * @struct PublicParameters
  * @brief Shared parameters for distributed OPRF and mqRPMT-based PSU.
  */
 struct PublicParameters {
-    vole_oprf::PublicParameters oprf_pp;
+    taihang::mpc::vole_oprf::PublicParameters oprf_pp;
     mqrpmt_pso::PublicParameters psu_pp;
 
     size_t log_sender_len = 0;
@@ -81,6 +81,6 @@ ReceiverOutput receiver(net::NetIO& io,
                         const PublicParameters& pp,
                         const std::vector<Block>& vec_y);
 
-} // namespace taihang::mpc::mqrpmt_private_id
+} // namespace taihang::pso::two_party::mqrpmt_private_id
 
-#endif // TAIHANG_PROTOCOLS_MPC_PSO_MQRPMT_PRIVATE_ID_HPP
+#endif // TAIHANG_PSO_TWO_PARTY_MQRPMT_PRIVATE_ID_HPP

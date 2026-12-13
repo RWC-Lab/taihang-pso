@@ -6,7 +6,7 @@
 
 #include <gtest/gtest.h>
 
-#include <taihang/mpc/pso/cwprf_psi.hpp>
+#include <taihang/pso/two_party/cwprf_psi.hpp>
 
 #include <openssl/obj_mac.h>
 
@@ -21,7 +21,7 @@
 #include <vector>
 
 using namespace taihang;
-namespace psi = taihang::mpc::cwprf_psi;
+namespace psi = taihang::pso::two_party::cwprf_psi;
 
 namespace {
 

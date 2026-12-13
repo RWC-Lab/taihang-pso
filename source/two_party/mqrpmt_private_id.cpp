@@ -5,7 +5,7 @@
  * @author    Yang Cao
  *****************************************************************************/
 
-#include <taihang/mpc/pso/mqrpmt_private_id.hpp>
+#include <taihang/pso/two_party/mqrpmt_private_id.hpp>
 #include <taihang/common/check.hpp>
 #include <taihang/common/logger.hpp>
 
@@ -15,7 +15,7 @@
 #include <random>
 #include <sstream>
 
-namespace taihang::mpc::mqrpmt_private_id {
+namespace taihang::pso::two_party::mqrpmt_private_id {
 
 std::string PublicParameters::format() const {
     std::ostringstream oss;
@@ -75,7 +75,7 @@ PublicParameters setup(int base_ot_curve_id,
     pp.statistical_security_parameter = statistical_security_parameter.value_or(40);
     pp.membership_mode = membership_mode;
 
-    pp.oprf_pp = vole_oprf::setup(base_ot_curve_id,
+    pp.oprf_pp = taihang::mpc::vole_oprf::setup(base_ot_curve_id,
                                   std::max(log_sender_len, log_receiver_len),
                                   pp.statistical_security_parameter,
                                   okvs_bin_size);
@@ -104,13 +104,13 @@ SenderOutput sender(net::NetIO& io,
 
     // Phase 1: compute sender's ID using distributed OPRF (run OPRF twice).
     // First act as server: compute F_k1(X).
-    vole_oprf::SecretKey first_key = vole_oprf::sender(io, pp.oprf_pp);
+    taihang::mpc::vole_oprf::SecretKey first_key = taihang::mpc::vole_oprf::sender(io, pp.oprf_pp);
     std::vector<Block> first_id_part =
-        vole_oprf::evaluate(pp.oprf_pp, first_key, vec_x);
+        taihang::mpc::vole_oprf::evaluate(pp.oprf_pp, first_key, vec_x);
 
     // Then act as client: compute F_k2(X).
     std::vector<Block> second_id_part =
-        vole_oprf::receiver(io, pp.oprf_pp, vec_x);
+        taihang::mpc::vole_oprf::receiver(io, pp.oprf_pp, vec_x);
 
     SenderOutput output;
     TAIHANG_ASSERT(first_id_part.size() == second_id_part.size(),
@@ -143,12 +143,12 @@ ReceiverOutput receiver(net::NetIO& io,
 
     // Phase 1: compute receiver's ID using distributed OPRF (run OPRF twice).
     // First act as client: compute F_k1(Y).
-    std::vector<Block> first_id_part = vole_oprf::receiver(io, pp.oprf_pp, vec_y);
+    std::vector<Block> first_id_part = taihang::mpc::vole_oprf::receiver(io, pp.oprf_pp, vec_y);
 
     // Then act as server: compute F_k2(Y).
-    vole_oprf::SecretKey second_key = vole_oprf::sender(io, pp.oprf_pp);
+    taihang::mpc::vole_oprf::SecretKey second_key = taihang::mpc::vole_oprf::sender(io, pp.oprf_pp);
     std::vector<Block> second_id_part =
-        vole_oprf::evaluate(pp.oprf_pp, second_key, vec_y);
+        taihang::mpc::vole_oprf::evaluate(pp.oprf_pp, second_key, vec_y);
 
     ReceiverOutput output;
     TAIHANG_ASSERT(first_id_part.size() == second_id_part.size(),
@@ -178,4 +178,4 @@ ReceiverOutput receiver(net::NetIO& io,
     return output;
 }
 
-} // namespace taihang::mpc::mqrpmt_private_id
+} // namespace taihang::pso::two_party::mqrpmt_private_id

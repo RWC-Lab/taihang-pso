@@ -4,11 +4,11 @@
  * @author    This file is part of Taihang.
  *****************************************************************************/
 
-#include <taihang/mpc/pso/mqrpmt_pso.hpp>
+#include <taihang/pso/two_party/mqrpmt_pso.hpp>
 #include <taihang/common/check.hpp>
 #include <taihang/common/logger.hpp>
 
-namespace taihang::mpc::mqrpmt_pso {
+namespace taihang::pso::two_party::mqrpmt_pso {
 
 const char* get_timer_name(PsoMode mode, bool is_sender)
 {
@@ -82,7 +82,7 @@ PublicParameters setup(int base_ot_curve_id,
     pp.log_value_bound = log_value_bound;
 
     pp.mqrpmt_pp = cwprf_mqrpmt::setup(mqrpmt_curve_id, log_receiver_len, log_sender_len, membership_mode, statistical_security_parameter);
-    pp.ote_pp = alsz_ote::setup(base_ot_curve_id);
+    pp.ote_pp = taihang::mpc::alsz_ote::setup(base_ot_curve_id);
     return pp;
 }
 
@@ -107,7 +107,7 @@ SenderOutput pso_sender(net::NetIO& io,
     switch (mode) {
         case PsoMode::kIntersection: [[fallthrough]]; // execute the exact same instructions as the next case below it
         case PsoMode::kUnion: {
-            alsz_ote::onesided_sender<alsz_ote::BlockPolicy>(io, pp.ote_pp, vec_x, sender_len);
+            taihang::mpc::alsz_ote::onesided_sender<taihang::mpc::alsz_ote::BlockPolicy>(io, pp.ote_pp, vec_x, sender_len);
             break;
         }
         case PsoMode::kCard: {
@@ -134,7 +134,7 @@ SenderOutput pso_sender(net::NetIO& io,
                 vec_m1[i] = (vec_v[i] + vec_r[i]).to_bytes(); // r_i + v_i
             }
 
-            alsz_ote::sender<alsz_ote::BytesPolicy>(io, pp.ote_pp, vec_m0, vec_m1, sender_len);
+            taihang::mpc::alsz_ote::sender<taihang::mpc::alsz_ote::BytesPolicy>(io, pp.ote_pp, vec_m0, vec_m1, sender_len);
 
             io.recv(output.cardinality);
             ZnElement masked_sum =  pp.ring_ctx->get_zero(); // Initialize a Zn element.
@@ -166,7 +166,7 @@ ReceiverOutput pso_receiver(net::NetIO& io,
 
     switch (mode) {
         case PsoMode::kIntersection: {
-            receiver_output.set_result = alsz_ote::onesided_receiver<alsz_ote::BlockPolicy>(io, pp.ote_pp, vec_indication_bit, sender_len);
+            receiver_output.set_result = taihang::mpc::alsz_ote::onesided_receiver<taihang::mpc::alsz_ote::BlockPolicy>(io, pp.ote_pp, vec_indication_bit, sender_len);
             break;
         }
         case PsoMode::kUnion: {
@@ -174,7 +174,7 @@ ReceiverOutput pso_receiver(net::NetIO& io,
             for (size_t i = 0; i < vec_indication_bit.size(); ++i) {
                 vec_indication_bit[i] ^= 0x01;
             }
-            std::vector<Block> vec_x_diff = alsz_ote::onesided_receiver<alsz_ote::BlockPolicy>(io, pp.ote_pp, vec_indication_bit, sender_len);
+            std::vector<Block> vec_x_diff = taihang::mpc::alsz_ote::onesided_receiver<taihang::mpc::alsz_ote::BlockPolicy>(io, pp.ote_pp, vec_indication_bit, sender_len);
             receiver_output.set_result = vec_y;
             receiver_output.set_result.insert(receiver_output.set_result.end(), vec_x_diff.begin(), vec_x_diff.end());
             break;
@@ -187,7 +187,7 @@ ReceiverOutput pso_receiver(net::NetIO& io,
         }
         case PsoMode::kCardSum: {
             TAIHANG_ASSERT(pp.ring_ctx != nullptr, "Card-Sum failure: ring_ctx is null. Set log_sum_bound > 0 during setup().");
-            std::vector<std::vector<uint8_t>> vec_result = alsz_ote::receiver<alsz_ote::BytesPolicy>(io, pp.ote_pp, vec_indication_bit, sender_len);
+            std::vector<std::vector<uint8_t>> vec_result = taihang::mpc::alsz_ote::receiver<taihang::mpc::alsz_ote::BytesPolicy>(io, pp.ote_pp, vec_indication_bit, sender_len);
 
             for (size_t i = 0; i < vec_indication_bit.size(); ++i) {
                 receiver_output.cardinality += vec_indication_bit[i];
@@ -208,4 +208,4 @@ ReceiverOutput pso_receiver(net::NetIO& io,
     return receiver_output;
 }
 
-} // namespace taihang::mpc::mqrpmt_pso
+} // namespace taihang::pso::two_party::mqrpmt_pso

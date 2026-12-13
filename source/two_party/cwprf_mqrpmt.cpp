@@ -4,7 +4,7 @@
  * @author    This file is part of Taihang, developed by Yu Chen.
  *****************************************************************************/
 
-#include <taihang/mpc/pso/cwprf_mqrpmt.hpp>
+#include <taihang/pso/two_party/cwprf_mqrpmt.hpp>
 #include <taihang/crypto/x25519_simd.hpp>
 #include <taihang/common/logger.hpp>
 #include <algorithm> // std::shuffle
@@ -17,7 +17,7 @@
 #include <openssl/obj_mac.h>
 #include <openssl/rand.h>
 
-namespace taihang::mpc::cwprf_mqrpmt {
+namespace taihang::pso::two_party::cwprf_mqrpmt {
 
 namespace x25519_simd = taihang::crypto::x25519_simd;
 
@@ -409,4 +409,4 @@ void client(net::NetIO& io, const PublicParameters& pp, const std::vector<Block>
     TAIHANG_LOG("cwPRF mqRPMT:", "Client protocol context successfully completed <<<");
 }
 
-} // namespace taihang::mpc::cwprf_mqrpmt
+} // namespace taihang::pso::two_party::cwprf_mqrpmt

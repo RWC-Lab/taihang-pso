@@ -11,7 +11,7 @@
  *              3. sender() — split into a NormalCurve branch (ECPoint /
  *                 ECGroup) and an X25519 branch (EC25519Point), selected at
  *                 runtime via pp.curve_id == NID_X25519, following the same
- *                 dispatch convention used in taihang::mpc::cwprf_mqrpmt.
+ *                 dispatch convention used in taihang::pso::two_party::cwprf_mqrpmt.
  *              4. receiver() — mirrors the same two branches.
  *
  *            The Sender ships information about its doubly-masked X-side values,
@@ -26,7 +26,7 @@
  * @author    This file is part of Taihang, developed by Yu Chen.
  *****************************************************************************/
 
-#include <taihang/mpc/pso/cwprf_psi.hpp>
+#include <taihang/pso/two_party/cwprf_psi.hpp>
 #include <taihang/common/logger.hpp>
 #include <format>
 #include <chrono>
@@ -36,7 +36,7 @@
 #include <openssl/obj_mac.h>   // NID_X25519
 #include <openssl/rand.h>      // RAND_bytes
 
-namespace taihang::mpc::cwprf_psi {
+namespace taihang::pso::two_party::cwprf_psi {
 
 namespace {
 
@@ -470,4 +470,4 @@ std::vector<Block> receiver(net::NetIO& io, const PublicParameters& pp, const st
     return vec_intersection;
 }
 
-} // namespace taihang::mpc::cwprf_psi
+} // namespace taihang::pso::two_party::cwprf_psi

@@ -19,7 +19,7 @@
 #include <omp.h>
 #include <thread>
 
-namespace taihang::experimental::cwprf_mqrpmt {
+namespace taihang::pso::two_party::experimental::cwprf_mqrpmt {
 namespace {
 
 using Clock = std::chrono::steady_clock;
@@ -395,4 +395,4 @@ Timings run(const std::vector<Block>& server_input,
     return timings;
 }
 
-} // namespace taihang::experimental::cwprf_mqrpmt
+} // namespace taihang::pso::two_party::experimental::cwprf_mqrpmt
