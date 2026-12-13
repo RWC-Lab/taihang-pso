@@ -23,15 +23,15 @@ taihang-pso/
 ├── include/taihang/pso/two_party/
 ├── source/two_party/
 ├── tests/two_party/
-├── benchmarks/two_party/
-└── experimental/two_party/
+└── benchmarks/two_party/
 ```
 
 Public namespaces follow `taihang::pso::two_party::<construction>`.
 Future multiparty implementations will use `multi_party/` and
 `taihang::pso::multi_party`. No empty multiparty API is provided now.
 The library target is `taihang::pso`; executable names end in `_two_party`,
-and CTest names start with `two_party.`.
+and CTest names start with `two_party.`. Benchmarks measure the library
+implementations.
 
 ## Build and test
 
@@ -67,8 +67,8 @@ cmake --build build-release --parallel
 ./build-release/bench_cwprf_mqrpmt_two_party
 ```
 
-Options: `TAIHANG_PSO_BUILD_TESTS`, `TAIHANG_PSO_BUILD_BENCHMARKS`, and
-`TAIHANG_PSO_BUILD_EXPERIMENTS` (default OFF). Override source locations with
+Options: `TAIHANG_PSO_BUILD_TESTS` and `TAIHANG_PSO_BUILD_BENCHMARKS`.
+Override source locations with
 `TAIHANG_PRIMITIVES_DIR` and `TAIHANG_CORE_DIR`. These are source-tree builds;
 this repository does not yet provide an installed CMake package.
 

@@ -10,7 +10,6 @@ endif()
 
 option(TAIHANG_PSO_BUILD_TESTS "Build PSO tests" ${PROJECT_IS_TOP_LEVEL})
 option(TAIHANG_PSO_BUILD_BENCHMARKS "Build PSO benchmarks" ${PROJECT_IS_TOP_LEVEL})
-option(TAIHANG_PSO_BUILD_EXPERIMENTS "Build experimental PSO benchmarks" OFF)
 set(TAIHANG_PRIMITIVES_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../taihang-primitives"
     CACHE PATH "Path to the Taihang Primitives source checkout")
 
@@ -69,12 +68,4 @@ if(TAIHANG_PSO_BUILD_BENCHMARKS)
         target_link_libraries(${target} PRIVATE taihang::pso)
         taihang_pso_apply_arch_flags(${target})
     endforeach()
-endif()
-
-if(TAIHANG_PSO_BUILD_EXPERIMENTS)
-    add_executable(bench_cwprf_mqrpmt_optimized_two_party
-        experimental/two_party/cwprf_mqrpmt_optimized.cpp
-        experimental/two_party/bench_cwprf_mqrpmt_optimized.cpp)
-    target_link_libraries(bench_cwprf_mqrpmt_optimized_two_party PRIVATE taihang::pso)
-    taihang_pso_apply_arch_flags(bench_cwprf_mqrpmt_optimized_two_party)
 endif()

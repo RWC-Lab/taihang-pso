@@ -30,3 +30,7 @@ benchmarks/bench_cwprf_psi.cpp
 benchmarks/bench_mqrpmt_pso.cpp
 benchmarks/bench_mqrpmt_private_id.cpp
 ```
+
+The experimental optimization harness was subsequently removed. Its historical
+paths above describe the original extraction; the maintained benchmarks measure
+only the library implementations.
